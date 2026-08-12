@@ -340,7 +340,12 @@ docker compose down -v
   }
 }
 
-### Example - Invoke-RestMethod -Uri "http://localhost:3000/api/users/register" -Method POST -ContentType "application/json" -Body '{"name":"Gateway Test","email":"gatewaytest123@example.com","password":"securepassword123"}'
+### Example
+
+To test user registration through the API Gateway using PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:3000/api/users/register" -Method POST -ContentType "application/json" -Body '{"name":"Gateway Test","email":"gatewaytest123@example.com","password":"securepassword123"}'
 
 ```
 
