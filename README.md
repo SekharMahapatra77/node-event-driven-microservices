@@ -226,30 +226,84 @@ A production-style microservices assignment built with Node.js, Express, MongoDB
 ## 🚀 Running Locally with Docker Compose
 
 ### Prerequisites
-- Docker (v20+)
-- Docker Compose (v2+)
 
-### Command to Start Services
-From the root directory:
+Make sure the following are installed:
+
+- Docker v20+
+- Docker Compose v2+
+
+### Start Services
+
+From the project root directory, run:
 
 ```bash
-docker-compose up --build -d
+docker compose up --build -d
 ```
 
-### Checking Container Logs
+This will build and start all microservices, databases, and the NATS broker.
+
+### Check Running Services
+
+To verify that all containers are running:
+
 ```bash
-# View logs across all services
-docker-compose logs -f
-
-# View logs for specific service
-docker-compose logs -f user-service
-docker-compose logs -f notification-service
+docker compose ps
 ```
 
-### Stopping Services
+The following services should show as `Up`:
+
+- API Gateway
+- User Service
+- Notification Service
+- User MongoDB
+- Notification MongoDB
+- NATS
+
+### Check Container Logs
+
+View logs for all services:
+
 ```bash
-docker-compose down -v
+docker compose logs -f
 ```
+
+View User Service logs:
+
+```bash
+docker compose logs -f user-service
+```
+
+View Notification Service logs:
+
+```bash
+docker compose logs -f notification-service
+```
+
+View API Gateway logs:
+
+```bash
+docker compose logs -f api-gateway
+```
+
+### Stop Services
+
+To stop the services:
+
+```bash
+docker compose down
+```
+
+> **Note:** This stops and removes the containers while keeping the MongoDB data.
+
+### Remove Services and Database Data
+
+To completely remove the containers and stored MongoDB data:
+
+```bash
+docker compose down -v
+```
+
+> **Warning:** `docker compose down -v` removes the Docker volumes and permanently deletes the stored MongoDB data.
 
 ---
 
