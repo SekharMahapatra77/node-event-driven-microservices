@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  nats:
+    image: nats:2.10-alpine
+    container_name: trams_nats
+    ports:
+      - "4222:4222"
+      - "8222:8222" # HTTP Management / Monitoring port
+    restart: unless-stopped
+    networks:
+      - microservices_network
+
+  user-db:
+    image: mongo:7.0
+    container_name: trams_user_db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: user_db
+    volumes:
+      - user_db_data:/data/db
+    restart: unless-stopped
+    networks:
+      - microservices_network
+
+  notification-db:
+    image: mongo:7.0
+    container_name: trams_notification_db
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_DATABASE: notification_db
+    volumes:
+      - notification_db_data:/data/db
+    restart: unless-stopped
+    networks:
+      - microservices_network
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    container_name: trams_user_service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - MONGO_URI=mongodb://user-db:27017/user_db
+      - NATS_URL=nats://nats:4222
+      - JWT_SECRET=super_secret_jwt_key_production_grade_2026
+    depends_on:
+      - user-db
+      - nats
+    restart: unless-stopped
+    networks:
+      - microservices_network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    container_name: trams_notification_service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - MONGO_URI=mongodb://notification-db:27017/notification_db
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - notification-db
+      - nats
+    restart: unless-stopped
+    networks:
+      - microservices_network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: trams_api_gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - USER_SERVICE_URL=http://user-service:3001
+      - JWT_SECRET=super_secret_jwt_key_production_grade_2026
+    depends_on:
+      - user-service
+    restart: unless-stopped
+    networks:
+      - microservices_network
+
+networks:
+  microservices_network:
+    driver: bridge
+
+volumes:
+  user_db_data:
+  notification_db_data:
