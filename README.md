@@ -339,6 +339,9 @@ docker compose down -v
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
 }
+
+### Example - Invoke-RestMethod -Uri "http://localhost:3000/api/users/register" -Method POST -ContentType "application/json" -Body '{"name":"Gateway Test","email":"gatewaytest123@example.com","password":"securepassword123"}'
+
 ```
 
 ---
